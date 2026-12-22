@@ -1,0 +1,140 @@
+import type { Page } from '../../shared/Help.tsx';
+import type { Config } from './App.tsx';
+
+/** The guide quotes numbers from config.json, so that it always agrees with the map. */
+export const makeGuide = ({ refreshSec, calibration: c, map }: Config): Page[] => [
+  { id: 'overview', group: 'Before class', title: 'Overview of the lab', blocks: [
+    'Students decode waggle dances from video of an observation hive. The class then sees on this map where its bees were foraging.',
+    { ul: [
+      '**Waggle Student** is the web app where students play the video one frame at a time and measure the dances.',
+      'The **class sheet** is a Google Sheet that collects the results of the whole class.',
+      '**Waggle Teacher**, this app, reads the class sheet and draws the dances on the map.',
+    ] },
+    'Students copy their results into the sheet by hand, and look up the position of the sun themselves. This is on purpose: these steps are part of what they learn.',
+    { h: 'What you need' },
+    'Videos of an observation hive, a Google account, and a computer with a mouse or trackpad for each group. Students do not need an account, and nobody has to install anything.',
+    { h: 'What to do first' },
+    { ul: ['[Make the class sheet](@sheet) and connect it to this app.', '[Prepare the videos](@videos).', '[Try the lab once yourself](@try).'] },
+    'To see what a full map looks like, choose [Import data](choose), then **See Example Data**.',
+    'In this guide, hover over a term with a dotted underline to see the control outlined in the app. Click a blue term to go to its page.',
+  ] },
+  { id: 'sheet', group: 'Before class', title: 'Making the class sheet', blocks: [
+    'Make a new sheet for each class or term.',
+    { h: '1. Import the template' },
+    { ul: [
+      '[Download the template](!template), an Excel file.',
+      'Make a [new Google Sheet](!newSheet). Choose **File > Import > Upload**, choose the template, and then **Replace spreadsheet**.',
+      'Give the sheet the name of your class. Keep the names of the three tabs: **Videos**, **Marks** and **Hives**.',
+    ] },
+    'Do not only upload the Excel file to Google Drive and open it there. It must become a Google Sheet, or this app cannot follow it.',
+    { h: '2. Enter your hive' },
+    'On the **Hives** tab, replace the example row with your own hive. If you have more than one hive, add one row for each.',
+    { ul: [
+      '**hive**: a name that students will recognise.',
+      '**lat** and **lon**: the latitude and longitude in decimal degrees, such as 40.0017 and -83.0197. South and west are negative. To find them, right-click the place in Google Maps and click the numbers.',
+    ] },
+    'The **Videos** and **Marks** tabs start with an example video. It is not on the map, because its **exclude** cells are filled in. You can delete those rows.',
+    { h: '3. Share it' },
+    'Choose **Share**. Under **General access**, choose **Anyone with the link**, then **Editor**. Students need this to paste, and this app needs it to read the sheet.',
+    '**Privacy:** anyone who has the link can see and change the sheet, including the names in it. If that is a problem at your school, ask students to write a group number or initials in the **student name** column. This app never shows names.',
+    { h: '4. Connect it' },
+    'Choose [Import data](choose), then **From Google Sheet**. Paste the link of the sheet and choose **Show dances**. The address of this page then contains your sheet. Bookmark it to come back to this class. With one bookmark for each class, you can switch between classes.',
+    `This app reads the sheet again every ${refreshSec} seconds. It never changes the sheet.`,
+    { h: 'Without a public link' },
+    'If your school does not allow **Anyone with the link**, choose [Import data](choose), then **From Excel File**. Use the template filled in with Excel, or a Google Sheet saved with **File > Download > Microsoft Excel**. The app reads the file once. After a change, open the file again. The file stays on your computer.',
+  ] },
+  { id: 'videos', group: 'Before class', title: 'Preparing the videos', blocks: [
+    { ul: [
+      '**Hold the camera still**, on a tripod, and point it straight at the comb. If the camera moves, the angles are wrong.',
+      '**Keep the top of the video the top of the hive.** If the camera is tilted, students can correct it from something vertical in the picture, such as the side of the frame.',
+      '**Record at 30 frames per second or more**, in enough light that a bee looks sharp when she stands still.',
+      '**Save as MP4 or MOV.** On an iPhone, choose **Settings > Camera > Formats > Most Compatible**, because some browsers cannot play the high-efficiency format.',
+      '**Give each file its own name, with the date and time of the recording**, such as hive3_2025-07-19_1304.mp4. The sheet uses the name to link a video to its marks, and students need the date, time and time zone to look up the direction of the sun.',
+      '**Keep clips short.** About one minute is easy to work with. Check that each clip has at least one dance with four or more waggle runs.',
+    ] },
+    'Give students the files on a shared drive or a USB stick. They open them from their own computer, and must not rename them. Give each group its own video: two groups that mark the same file get mixed up in the sheet. Waggle Student does not upload them.',
+  ] },
+  { id: 'try', group: 'Before class', title: 'Trying it yourself', blocks: [
+    { ul: [
+      'In Waggle Student, choose **Walkthrough** and do the practice dance. Then mark one dance in a video of your own.',
+      'Copy the rows into the **Marks** tab of your class sheet, and add the video to the **Videos** tab.',
+      `Check that the dance appears on the [map](map), in a place that makes sense. It can take ${refreshSec} seconds.`,
+      'Delete your rows on both tabs.',
+    ] },
+  ] },
+  { id: 'class', group: 'In class', title: 'Running the class', blocks: [
+    'Give students three things: **the address of Waggle Student, the link to the class sheet, and the videos.** Waggle Student has no link to the sheet, so share it yourself, for example on your course page.',
+    { h: 'What students do' },
+    { ul: [
+      '**Learn the tool** with the **Walkthrough**, which uses a short practice video. They should not paste the practice dance into the class sheet.',
+      '**Mark a dance.** They find a dancing bee, then click her thorax at the first and the last waggle of a run. They mark about four runs for each bee.',
+      '**Copy the results.** They choose **Export Data** and then **Copy rows**, click the first empty cell of the gray **file** column on the **Marks** tab of the class sheet, and paste.',
+      '**Describe the video** in one row of the **Videos** tab: file, student name, section, hive and year.',
+      '**Look up the azimuth of the sun** for that place, date and time, and type it in the **azimuth** column. This app then works out the heading.',
+    ] },
+    'The **Help** menu in Waggle Student explains each step, including the azimuth and why it is needed.',
+    'Show this map on the projector while students work. New dances appear by themselves.',
+    { h: 'After class' },
+    'Change the sharing of the sheet to **Viewer**, so that nobody can change the data by accident. The map still works. If you make the sheet private, the map stops.',
+  ] },
+  { id: 'check', group: 'In class', title: 'Checking the data', blocks: [
+    { ul: [
+      'Data that cannot be mapped is listed under [To fix](problems), with the reason. The list appears only when there is something to fix.',
+      'To take a run off the map, type anything in the **exclude** cell of its rows on the **Marks** tab. The dance then uses the other runs. To take off a whole dance, do this for all its runs.',
+      'If one dance is far from the others, check its azimuth first. The usual mistakes are the wrong time zone, daylight saving time, or the elevation of the sun instead of the azimuth. If you correct an azimuth, the map follows.',
+    ] },
+    'On the **Marks** tab, each row is one click: a file, a dancer, a run, the place (x and y in pixels), the time in seconds, and the camera tilt in degrees. Everything else is worked out from these numbers in this app.',
+  ] },
+  { id: 'discuss', group: 'In class', title: 'Questions for discussion', blocks: [
+    { ul: [
+      'Why is each dance [a cloud and not a point](@probability)? Which part of the cloud comes from the angle, and which from the duration?',
+      'What is under the darkest area of the map? Switch the map to **Satellite** and zoom in to look. What could be in flower there on that date?',
+      'What would happen to the map if everyone used an azimuth that was one hour wrong?',
+    ] },
+  ] },
+  { id: 'map', group: 'The map', title: 'Reading the map', blocks: [
+    'The [map](map) shows all hives at once. Each black dot is a hive. Darker red means that dances are [more likely to point there](legend@probability).',
+    { ul: [
+      'If your class has more than one section, choose one in the [filters](filters).',
+      'The [list](list) groups the dances by hive and year. Click a group to see its dances. Use the eye to hide or show the group on the map, and the target to zoom to the hive.',
+      'Click a dance in the [list](list) to see it alone. Hold {Ctrl} ({⌘} on a Mac) and click to select more dances, or hold {Shift} and click to select all dances in between. **Show all** ends the selection.',
+      'Choose **Satellite** at the top right of the map to see fields, woods and gardens.',
+      'Point at any place on the map to read its distance and heading from the nearest hive, and the probability there.',
+    ] },
+  ] },
+  { id: 'probability', group: 'The map', title: 'Why a cloud and not a point', blocks: [
+    'Bees are not perfect. The same bee dances the same flowers a little differently each time, and different bees dance differently. So one dance does not give one point. It gives an area where the flowers probably are.',
+    { ul: ['**Direction** varies, which spreads the cloud sideways. The spread grows with distance.', '**Duration** varies, which spreads the cloud nearer and farther.'] },
+    'For one dance, all the squares on the map add up to 100%. The number for each square is small because there are thousands of squares. Compare squares with each other, not with 100%.',
+    'For many dances, the map shows the probability that **at least one** of them points to a square. Where several clouds overlap, the colour gets darker. This also counts for dances from different hives.',
+  ] },
+  { id: 'method', group: 'The map', title: 'How the map is calculated', blocks: [
+    'The method follows Schürch and others (2013), Journal of Comparative Physiology A 199: 1143–1152.',
+    { ul: [
+      '**Duration and angle** of a dance are the averages of its runs. The angle is a circular mean, corrected for camera tilt.',
+      '**Heading** = dance angle (clockwise from straight up) + azimuth of the sun. If the result is more than 360°, subtract 360°.',
+      `**Distance** in km = (duration in seconds − ${c.interceptSec}) ÷ ${c.slopeSecPerKm}. The standard calibration, 0.17 and 1.38, is from Schürch and others (2019), as quoted in [arXiv:2405.12998](!calibration).`,
+      `**Squares**: the probability is worked out for each ${map.cellM} m square, up to ${map.extentKm} km north, south, east and west of each hive.`,
+      '**Spread of the heading**: from the analysis script of the original lab.',
+      `**Spread of the distance**: ${c.durationSdSec} s of duration. This is a **provisional estimate**, so do not use the size of the clouds for research.`,
+    ] },
+  ] },
+  { id: 'trouble', group: 'Problems', title: 'If something goes wrong', blocks: [
+    { h: 'The class sheet could not be read' },
+    'Check that the sheet is shared with **Anyone with the link**. Some school accounts do not allow this. Then use [an Excel file](@sheet) instead.',
+    { h: 'A tab has no column with a certain name' },
+    'Someone renamed or deleted a heading in the first row. Undo it in **File > Version history**.',
+    { h: 'The values are not in the right columns' },
+    'The paste did not start in the gray **file** column. Paste again.',
+    { h: 'The file is not on the Videos tab' },
+    'The **file** cells on the **Videos** and **Marks** tabs must be the same. Copy the name from one tab to the other.',
+    { h: 'A run has more than two different marks' },
+    'Two students may have marked the same video, or someone changed marks and pasted again without deleting the old rows. Delete the rows that you do not want.',
+    { h: 'The hive is not on the Hives tab' },
+    'The names in the **hive** column of the **Videos** tab and on the **Hives** tab must be the same.',
+    { h: 'A video does not play' },
+    'Try Chrome or Safari, or convert the video to MP4 (H.264) with a free tool such as HandBrake.',
+    { h: 'A student closed the page' },
+    'Open the same video in the same browser. The marks are still there, unless it was a private window.',
+  ] },
+];

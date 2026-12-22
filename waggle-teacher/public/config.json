@@ -1,0 +1,13 @@
+{
+  "refreshSec": 30,
+  "calibration": {
+    "interceptSec": 0.17,
+    "slopeSecPerKm": 1.38,
+    "durationSdSec": 0.25,
+    "kappa": 24.9
+  },
+  "map": {
+    "extentKm": 10,
+    "cellM": 25
+  }
+}
