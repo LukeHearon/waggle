@@ -65,6 +65,7 @@ export function Tracker(p: Props) {
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [tiltMode, setTiltMode] = useState<null | 'bottom' | Mark>(null);
   const [error, setError] = useState('');
+  const [endRefused, setEndRefused] = useState(false);   // the last click was not after the start of the run
   const [side, setSide] = usePanelSize('waggle.side', 400, 330, 640);
 
   const times = useMemo(() => video.times
@@ -281,8 +282,9 @@ export function Tracker(p: Props) {
       else { p.setSkew(tiltOf(tiltMode, m)); p.setTiltLine({ bottom: tiltMode, top: m }); setTiltMode(null); }
       return;
     }
+    setEndRefused(!!pending && m.t <= pending.t);
     if (!pending) { p.setPending(m); return; }
-    if (m.t <= pending.t) return;   // the end must come after the start
+    if (m.t <= pending.t) return;
     p.setDances(ds => ds.map((d, i) => i === active ? { ...d, runs: [...d.runs, { id: newId(), start: pending, end: m }] } : d));
     p.setPending(null);
   };
@@ -365,6 +367,9 @@ export function Tracker(p: Props) {
 
   const line = pending && cursor ? { a: pending, b: cursor } : tiltMode && tiltMode !== 'bottom' && cursor ? { a: tiltMode, b: cursor } : null;
   const nextColor = dancerColor(active);
+  const warning = !!pending && endRefused;
+  const prompt = warning ? 'The end of the waggle run must come after the start! Move the video forward to place the end of the waggle run.'
+    : tiltMode === 'bottom' ? 'Find something on the hive that is truly vertical. Click its lower end.' : tiltMode ? 'Now click its upper end.' : '';
   /** The playhead is inside the run. */
   const isOngoing = (r: Run) => frameAt(times, r.start.t) <= now && now <= frameAt(times, r.end.t);
   /** Full color or faded. A run under the mouse goes first. During playback: the runs at the playhead. Else the dancer under the mouse, or the active dancer. */
@@ -418,6 +423,7 @@ export function Tracker(p: Props) {
           </div>
           {box && <div className="zoom-box" style={{ left: Math.min(box.x0, box.x1), top: Math.min(box.y0, box.y1), width: Math.abs(box.x1 - box.x0), height: Math.abs(box.y1 - box.y0) }} />}
           <div className="messages">
+            <div role="status">{prompt && <p className={warning ? 'prompt warn' : 'prompt'}>{prompt}</p>}</div>
             {(pending || tiltMode) && <button onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}
               onClick={() => { p.setPending(null); setTiltMode(null); }}><X size={14} />Cancel</button>}
           </div>

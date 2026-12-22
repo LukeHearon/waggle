@@ -44,5 +44,5 @@ class sees where its bees were foraging. They replace ImageJ/MTrackJ, an R/JAGS 
 Dark slate workspace after SeeNote (`~/Documents/bioacoustics/SeeNote`): panels, icon buttons, transport bar, timeline.
 Sky blue = current frame or live; rose = play and selection. In the student app each dancer has her own color (`dancerColor`),
 never sky blue. Each video keeps its own marks in the browser; the practice video always starts empty. Say "dancer" for one bee and "run" for one waggle run; the code and saved sessions still call a dancer `Dance`. The walkthrough checks the first run of the practice video against known frames and positions (`FIRST`, `LAST` in
-`practice.ts`); measure them again if that video changes. No instructional text over the video: instructions belong in the walkthrough and the Help menu. No decoration without a purpose (the confetti after the first run is wanted), no emoji, no marketing copy,
+`practice.ts`); measure them again if that video changes. No instructional text over the video, except when the end of a run is not after its start and while the camera tilt is set: other instructions belong in the walkthrough and the Help menu. No decoration without a purpose (the confetti after the first run is wanted), no emoji, no marketing copy,
 and no text about how the app is built.
