@@ -65,7 +65,6 @@ export function Tracker(p: Props) {
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [tiltMode, setTiltMode] = useState<null | 'bottom' | Mark>(null);
   const [error, setError] = useState('');
-  const [note, setNote] = useState('');
   const [side, setSide] = usePanelSize('waggle.side', 400, 330, 640);
 
   const times = useMemo(() => video.times
@@ -92,7 +91,7 @@ export function Tracker(p: Props) {
     el.current!.pause();
     seek(insideFrame(ts, frameAt(ts, r.start.t)));
   }, [seek]);
-  const playRuns = (runs: Run[]) => { stopList(); p.setPending(null); setNote(''); list.current = { runs, i: 0, phase: 'seek', armed: false }; beginRun(); count('plays'); };
+  const playRuns = (runs: Run[]) => { stopList(); p.setPending(null); list.current = { runs, i: 0, phase: 'seek', armed: false }; beginRun(); count('plays'); };
   const onSeeked = () => {
     const v = el.current!;
     if (target.current !== null) {
@@ -176,7 +175,7 @@ export function Tracker(p: Props) {
     p.player.current = { pause: () => { stopList(); el.current?.pause(); }, show: frame => { release(); goTo(frame); } };
     return () => { p.player.current = null; };
   }, [stopList, release, goTo]);
-  useEffect(() => { p.onMoment?.({ frame: now, t: times[now], playing, tool }); }, [p.onMoment, now, times, playing, tool]);
+  useEffect(() => { p.onMoment?.({ frame: now, t: times[now], playing, tool, tilting: !!tiltMode, hidden: hide }); }, [p.onMoment, now, times, playing, tool, tiltMode, hide]);
   useEffect(() => { window.addEventListener('blur', release); return () => { release(); window.removeEventListener('blur', release); }; }, [release]);
 
   useEffect(() => {
@@ -224,7 +223,7 @@ export function Tracker(p: Props) {
   };
   useEffect(() => {
     stopList(); release();
-    setDim(null); setView({ z: 1, x: 0, y: 0 }); setError(''); setNote(''); setTiltMode(null); setFps(30); setT(0);
+    setDim(null); setView({ z: 1, x: 0, y: 0 }); setError(''); setTiltMode(null); setFps(30); setT(0);
     setTool('mark'); setBox(null); setHover(null);
     shown.current = 0; target.current = null; asked.current = null;
   }, [video]);
@@ -274,17 +273,16 @@ export function Tracker(p: Props) {
   };
   const place = (pos: { x: number; y: number }) => {
     if (!dim || pos.x < 0 || pos.y < 0 || pos.x > dim.w || pos.y > dim.h) return;
-    if (playing || list.current) { stopList(); el.current!.pause(); setNote('Paused. Step to the exact frame, then click the bee.'); return; }
+    if (playing || list.current) { stopList(); el.current!.pause(); return; }
     // The exact time of the frame: Firefox reports the time that was asked for, which lies between frames.
     const m: Mark = { ...pos, t: times[frameAt(times, shown.current)] };
-    setNote('');
     if (tiltMode) {
       if (tiltMode === 'bottom') setTiltMode(m);
       else { p.setSkew(tiltOf(tiltMode, m)); p.setTiltLine({ bottom: tiltMode, top: m }); setTiltMode(null); }
       return;
     }
     if (!pending) { p.setPending(m); return; }
-    if (m.t <= pending.t) { setNote('The end of the waggle run must come after the start! Move the video forward to place the end of the waggle run.'); return; }
+    if (m.t <= pending.t) return;   // the end must come after the start
     p.setDances(ds => ds.map((d, i) => i === active ? { ...d, runs: [...d.runs, { id: newId(), start: pending, end: m }] } : d));
     p.setPending(null);
   };
@@ -367,8 +365,6 @@ export function Tracker(p: Props) {
 
   const line = pending && cursor ? { a: pending, b: cursor } : tiltMode && tiltMode !== 'bottom' && cursor ? { a: tiltMode, b: cursor } : null;
   const nextColor = dancerColor(active);
-  const prompt = note || (tiltMode === 'bottom' ? 'Find something on the hive that is truly vertical. Click its lower end.'
-    : tiltMode ? 'Now click its upper end.' : '');
   /** The playhead is inside the run. */
   const isOngoing = (r: Run) => frameAt(times, r.start.t) <= now && now <= frameAt(times, r.end.t);
   /** Full color or faded. A run under the mouse goes first. During playback: the runs at the playhead. Else the dancer under the mouse, or the active dancer. */
@@ -422,7 +418,6 @@ export function Tracker(p: Props) {
           </div>
           {box && <div className="zoom-box" style={{ left: Math.min(box.x0, box.x1), top: Math.min(box.y0, box.y1), width: Math.abs(box.x1 - box.x0), height: Math.abs(box.y1 - box.y0) }} />}
           <div className="messages">
-            <div role="status">{prompt && <p className={note ? 'prompt warn' : 'prompt'}>{prompt}</p>}</div>
             {(pending || tiltMode) && <button onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}
               onClick={() => { p.setPending(null); setTiltMode(null); }}><X size={14} />Cancel</button>}
           </div>
@@ -460,7 +455,7 @@ export function Tracker(p: Props) {
         <div className="panel-head"><h2>Dancers</h2></div>
         {p.settings && <div className="settings">
           <p>Camera tilt: {skew.toFixed(1)}°</p>
-          <button onClick={() => { stopList(); el.current?.pause(); p.setPending(null); setTool('mark'); setTiltMode('bottom'); }}>Set from a vertical line</button>
+          <button aria-pressed={!!tiltMode} onClick={() => { stopList(); el.current?.pause(); p.setPending(null); setTool('mark'); setTiltMode('bottom'); }}>Set from a vertical line</button>
           {(skew !== 0 || p.tiltLine) && <button onClick={() => { p.setSkew(0); p.setTiltLine(null); }}>Reset</button>}
           {video.times ? <p className="muted">{((times.length - 1) / (times[times.length - 1] - times[0])).toFixed(2)} frames per second</p>
             : <label>Frames per second <input type="number" min={1} max={1000} step="any" value={fps} onChange={e => { if (+e.target.value > 0) setFps(+e.target.value); }} /></label>}
@@ -484,8 +479,8 @@ export function Tracker(p: Props) {
                     <td>{i + 1}.{j + 1}</td>{timeCell(r.start)}{timeCell(r.end)}
                     <td>{runDuration(r).toFixed(2)} s</td><td>{runAngle(r, skew).toFixed(0)}°</td>
                     <td className="acts">
-                      {r.id === playingRun ? <button className="icon" aria-label="Stop" title="Stop" onClick={toggle}><Pause size={15} /></button>
-                        : <button className="icon" aria-label={`Play run ${i + 1}.${j + 1}`} title="Play this run" onClick={() => playRuns([r])}><Play size={15} /></button>}
+                      {r.id === playingRun ? <button className="icon" data-help="play-run" aria-label="Stop" title="Stop" onClick={toggle}><Pause size={15} /></button>
+                        : <button className="icon" data-help="play-run" aria-label={`Play run ${i + 1}.${j + 1}`} title="Play this run" onClick={() => playRuns([r])}><Play size={15} /></button>}
                       <button className="icon" aria-label={`Delete run ${i + 1}.${j + 1}`} title="Delete run" onClick={() => removeRun(i, r.id)}><X size={16} /></button></td>
                   </tr>))}
                 {!s && on && <tr><td colSpan={6} className="muted">No runs yet. Mark 4 runs of the same bee.</td></tr>}

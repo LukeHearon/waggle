@@ -9,7 +9,8 @@ import { frameTimes } from './frames.ts';
 import { GUIDE } from './guide.ts';
 import { loadSession, newId, markRows, saveSession, type TiltLine, type VideoSource } from './results.ts';
 import { Tracker } from './Tracker.tsx';
-import { Walkthrough, type Moment, type Player, type Undo } from './Walkthrough.tsx';
+import type { Undo } from './practice.ts';
+import { Walkthrough, type Moment, type Player } from './Walkthrough.tsx';
 
 export interface Config { azimuthUrl: string }
 const fresh = (): Dance => ({ id: newId(), runs: [] });
@@ -28,7 +29,7 @@ export function App({ cfg }: { cfg: Config }) {
   const [helpPage, setHelpPage] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [walking, setWalking] = useState(false);
-  const [moment, setMoment] = useState<Moment>({ frame: 0, t: 0, playing: false, tool: 'mark' });
+  const [moment, setMoment] = useState<Moment>({ frame: 0, t: 0, playing: false, tool: 'mark', tilting: false, hidden: false });
   const player = useRef<Player | null>(null);
   const [walkTarget, setWalkTarget] = useState<string | null>(null);
   const count = (k: keyof typeof counts) => setCounts(c => ({ ...c, [k]: c[k] + 1 }));
@@ -58,7 +59,7 @@ export function App({ cfg }: { cfg: Config }) {
     if (u === 'start') { setPending(null); return; }
     if (!run) return;
     setDances(ds => ds.map((d, i) => i === active ? { ...d, runs: d.runs.filter(r => r.id !== run.id) } : d));
-    setPending(run.start);
+    if (u === 'end') setPending(run.start);
   };
   const rows = video ? markRows(video.name, dances, skew) : [];
   const links = { azimuth: cfg.azimuthUrl };
@@ -82,7 +83,7 @@ export function App({ cfg }: { cfg: Config }) {
         {helpPage !== null && <Help guide={GUIDE} page={helpPage} setPage={setHelpPage} setHover={setHover} links={links} />}
       </div>
       {exporting && video && <ExportData rows={rows} video={video.name} onExported={() => count('exports')} onClose={() => setExporting(false)} />}
-      {walking && <Walkthrough state={{ ...counts, ...moment, practice: !!video?.practice, pending, exporting, runs: dances[active]?.runs.length ?? 0, lastRun: dances[active]?.runs.at(-1) }}
+      {walking && <Walkthrough state={{ ...counts, ...moment, practice: !!video?.practice, pending, exporting, runs: dances[active]?.runs ?? [], allRuns: dances.flatMap(d => d.runs) }}
         player={player} undo={undoMark} links={links} openPractice={openPractice} setTarget={setWalkTarget} openHelp={setHelpPage} shift={helpPage !== null}
         onClose={() => { setWalking(false); setWalkTarget(null); }} />}
       <Highlight target={hover ?? walkTarget} pulse={!hover} />

@@ -34,6 +34,7 @@ export const GUIDE: Page[] = [
     { h: 'Checking your marks' },
     'In the [list](runs), use the play button of a run to watch only that run. The button beside the name of the dancer plays all her runs in turn. Click a start or end time to go to that frame.',
     { h: 'Fixing mistakes' },
+    'A click while the video plays only pauses it. The end of a run must be on a later frame than its start: a click on the same or an earlier frame does nothing.',
     'Press {Esc} to cancel a run that you have started. Use × in the [list](runs) to delete a run, then mark it again. If old marks are in your way, [hide them](hide).',
     { h: 'Seeing small bees' },
     { ul: [
